@@ -286,8 +286,32 @@
     </div>
 
     <script>
+        const STORAGE_KEY = 'todolist_data';
         let todos = [];
         let todoIdCounter = 0;
+
+        function saveToStorage() {
+            const data = {
+                todos: todos,
+                todoIdCounter: todoIdCounter
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function loadFromStorage() {
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            if (savedData) {
+                try {
+                    const data = JSON.parse(savedData);
+                    todos = data.todos || [];
+                    todoIdCounter = data.todoIdCounter || 0;
+                } catch (e) {
+                    console.error('加载数据失败:', e);
+                    todos = [];
+                    todoIdCounter = 0;
+                }
+            }
+        }
 
         function updateStats() {
             const remainingCount = todos.filter(todo => !todo.completed).length;
@@ -351,6 +375,7 @@
             todos.push(newTodo);
             input.value = '';
             renderTodos();
+            saveToStorage();
             input.focus();
         }
 
@@ -359,12 +384,14 @@
             if (todo) {
                 todo.completed = !todo.completed;
                 renderTodos();
+                saveToStorage();
             }
         }
 
         function deleteTodo(id) {
             todos = todos.filter(t => t.id !== id);
             renderTodos();
+            saveToStorage();
         }
 
         function handleKeyPress(event) {
@@ -374,6 +401,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', function() {
+            loadFromStorage();
             renderTodos();
         });
     </script>
